@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Materials | PlantDesk{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">INVENTORY MASTER</p>
+        <h1>Materials</h1>
+        <p class="muted">Maintain raw materials and their minimum stock levels.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <h2>Add material</h2>
+    <form method="post" class="form-grid">
+        <label>Material code
+            <input name="material_code" required placeholder="RM-005">
+        </label>
+        <label>Material name
+            <input name="name" required placeholder="Dolomite">
+        </label>
+        <label>Category
+            <input name="category" placeholder="Raw Material">
+        </label>
+        <label>Unit
+            <input name="unit" value="tonne" required>
+        </label>
+        <label>Minimum stock
+            <input name="minimum_stock" type="number" min="0.01" step="0.01" required>
+        </label>
+        <div class="form-action">
+            <button class="button" type="submit">Add material</button>
+        </div>
+    </form>
+    <p class="help-text">New materials start with zero stock. Record an IN movement when stock is received.</p>
+</section>
+
+<section class="panel">
+    <h2>Material register</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Available</th>
+                    <th>Minimum</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for material in materials %}
+                <tr>
+                    <td>{{ material.material_code }}</td>
+                    <td>{{ material.name }}</td>
+                    <td>{{ material.category or "—" }}</td>
+                    <td>{{ material.current_stock }} {{ material.unit }}</td>
+                    <td>{{ material.minimum_stock }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No materials found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

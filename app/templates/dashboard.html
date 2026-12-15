@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Overview | PlantDesk{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">OPERATIONS SNAPSHOT</p>
+        <h1>Operations Dashboard</h1>
+        <p class="muted">A simple view of stock availability and recent activity.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <article class="stat-card">
+        <span>Total stock on hand</span>
+        <strong>{{ "%.1f"|format(total_stock) }}</strong>
+        <small>tonnes / configured units</small>
+    </article>
+
+    <article class="stat-card">
+        <span>Materials tracked</span>
+        <strong>{{ materials|length }}</strong>
+        <small>material records</small>
+    </article>
+
+    <article class="stat-card warning-card">
+        <span>Low-stock items</span>
+        <strong>{{ low_stock_count }}</strong>
+        <small>at or below minimum</small>
+    </article>
+
+    <article class="stat-card">
+        <span>Production batches</span>
+        <strong>{{ batch_count }}</strong>
+        <small>registered batches</small>
+    </article>
+</div>
+
+<section class="panel">
+    <div class="section-heading">
+        <div>
+            <h2>Material availability</h2>
+            <p class="muted">Current recorded balance by material.</p>
+        </div>
+        <a class="button secondary" href="{{ url_for('main.reports') }}">View report</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Code</th>
+                    <th>Available</th>
+                    <th>Minimum</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for material in materials %}
+                <tr>
+                    <td>{{ material.name }}</td>
+                    <td>{{ material.material_code }}</td>
+                    <td>{{ "%.1f"|format(material.current_stock) }} {{ material.unit }}</td>
+                    <td>{{ "%.1f"|format(material.minimum_stock) }}</td>
+                    <td>
+                        {% if material.current_stock <= material.minimum_stock %}
+                            <span class="badge danger">Low stock</span>
+                        {% else %}
+                            <span class="badge success">Available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No materials have been added.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="section-heading">
+        <div>
+            <h2>Recent stock activity</h2>
+            <p class="muted">Latest recorded inventory movements.</p>
+        </div>
+        <a class="button secondary" href="{{ url_for('main.stock') }}">Open stock</a>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>Reference</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in recent_transactions %}
+                <tr>
+                    <td>{{ transaction.material.name }}</td>
+                    <td>{{ transaction.transaction_type }}</td>
+                    <td>{{ transaction.quantity }} {{ transaction.material.unit }}</td>
+                    <td>{{ transaction.reference or "—" }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No stock transactions yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

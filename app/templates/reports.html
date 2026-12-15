@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | PlantDesk{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">MANAGEMENT REPORTS</p>
+        <h1>Inventory report</h1>
+        <p class="muted">Current stock balance compared with minimum stock levels.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <article class="stat-card">
+        <span>Total stock</span>
+        <strong>{{ "%.1f"|format(total_stock) }}</strong>
+        <small>recorded quantity</small>
+    </article>
+    <article class="stat-card warning-card">
+        <span>Low-stock materials</span>
+        <strong>{{ low_stock|length }}</strong>
+        <small>require review</small>
+    </article>
+    <article class="stat-card">
+        <span>Purchase orders</span>
+        <strong>{{ orders|length }}</strong>
+        <small>orders recorded</small>
+    </article>
+</div>
+
+<section class="panel">
+    <h2>Inventory status</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Material</th>
+                    <th>Unit</th>
+                    <th>Available</th>
+                    <th>Minimum</th>
+                    <th>Review</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for material in materials %}
+                <tr>
+                    <td>{{ material.name }}</td>
+                    <td>{{ material.unit }}</td>
+                    <td>{{ material.current_stock }}</td>
+                    <td>{{ material.minimum_stock }}</td>
+                    <td>
+                        {% if material.current_stock <= material.minimum_stock %}
+                            <span class="badge danger">Reorder review</span>
+                        {% else %}
+                            <span class="badge success">Within level</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No materials found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel">
+    <h2>Purchase order summary</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order number</th>
+                    <th>Supplier</th>
+                    <th>Material</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.supplier.name }}</td>
+                    <td>{{ order.material.name }}</td>
+                    <td>{{ order.order_quantity }} {{ order.material.unit }}</td>
+                    <td>{{ order.status }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No purchase orders found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

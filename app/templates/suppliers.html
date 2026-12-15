@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Suppliers | PlantDesk{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">VENDOR DIRECTORY</p>
+        <h1>Suppliers</h1>
+        <p class="muted">Store supplier contact and address details.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <h2>Add supplier</h2>
+    <form method="post" class="form-grid">
+        <label>Supplier code
+            <input name="supplier_code" required placeholder="SUP-003">
+        </label>
+        <label>Supplier name
+            <input name="name" required placeholder="Supplier name">
+        </label>
+        <label>Contact person
+            <input name="contact_person">
+        </label>
+        <label>Phone
+            <input name="phone">
+        </label>
+        <label>Email
+            <input name="email" type="email">
+        </label>
+        <label>Address
+            <input name="address">
+        </label>
+        <div class="form-action">
+            <button class="button" type="submit">Add supplier</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Supplier register</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Supplier</th>
+                    <th>Contact person</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for supplier in suppliers %}
+                <tr>
+                    <td>{{ supplier.supplier_code }}</td>
+                    <td>{{ supplier.name }}</td>
+                    <td>{{ supplier.contact_person or "—" }}</td>
+                    <td>{{ supplier.phone or "—" }}</td>
+                    <td>{{ supplier.email or "—" }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No suppliers found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

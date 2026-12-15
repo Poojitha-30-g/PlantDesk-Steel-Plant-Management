@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Production | PlantDesk{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">PRODUCTION REGISTER</p>
+        <h1>Production</h1>
+        <p class="muted">Record output and raw material consumption for each batch.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <h2>Register production batch</h2>
+    <form method="post" class="form-grid">
+        <label>Batch number
+            <input name="batch_number" required placeholder="PB-2026-001">
+        </label>
+        <label>Product name
+            <input name="product_name" required placeholder="Steel Billet">
+        </label>
+        <label>Production date
+            <input name="production_date" type="date" value="{{ today }}" required>
+        </label>
+        <label>Output quantity
+            <input name="output_quantity" type="number" min="0.01" step="0.01" required>
+        </label>
+        <label>Status
+            <select name="status">
+                <option>Completed</option>
+                <option>In Progress</option>
+                <option>On Hold</option>
+            </select>
+        </label>
+        <label>Notes
+            <input name="notes">
+        </label>
+        <div class="full-width">
+            <h3>Raw material consumption</h3>
+            <p class="help-text">Enter at least one material and quantity. The quantities will be deducted from inventory.</p>
+        </div>
+        <label>Material
+            <select name="material_id" required>
+                <option value="">Select material</option>
+                {% for material in materials %}
+                <option value="{{ material.id }}">{{ material.name }} — {{ material.current_stock }} {{ material.unit }} available</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Quantity used
+            <input name="quantity_used" type="number" min="0.01" step="0.01" required>
+        </label>
+        <div class="form-action">
+            <button class="button" type="submit">Save production batch</button>
+        </div>
+    </form>
+</section>
+
+<section class="panel">
+    <h2>Production batch register</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Batch no.</th>
+                    <th>Product</th>
+                    <th>Production date</th>
+                    <th>Output</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in batches %}
+                <tr>
+                    <td>{{ batch.batch_number }}</td>
+                    <td>{{ batch.product_name }}</td>
+                    <td>{{ batch.production_date.strftime("%d-%m-%Y") }}</td>
+                    <td>{{ batch.output_quantity }} tonnes</td>
+                    <td><span class="badge">{{ batch.status }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No production batches recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

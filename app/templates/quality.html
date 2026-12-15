@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Quality Inspection | PlantDesk{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <p class="eyebrow">QUALITY CONTROL</p>
+        <h1>Quality inspection</h1>
+        <p class="muted">Record accepted and rejected quantities for each goods receipt.</p>
+    </div>
+</div>
+
+<section class="panel">
+    <h2>Inspect a receipt</h2>
+    {% if receipts %}
+    <form method="post" class="form-grid">
+        <label>Goods receipt
+            <select name="goods_receipt_id" required>
+                <option value="">Select receipt</option>
+                {% for receipt in receipts %}
+                <option value="{{ receipt.id }}">
+                    {{ receipt.receipt_number }} — {{ receipt.purchase_order.material.name }}
+                    — {{ receipt.received_quantity }} received
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Accepted quantity
+            <input name="accepted_quantity" type="number" min="0" step="0.01" required>
+        </label>
+        <label>Rejected quantity
+            <input name="rejected_quantity" type="number" min="0" step="0.01" required>
+        </label>
+        <label>Remarks
+            <input name="remarks">
+        </label>
+        <div class="form-action">
+            <button class="button" type="submit">Save inspection</button>
+        </div>
+    </form>
+    {% else %}
+    <p class="empty-state">There are no uninspected goods receipts.</p>
+    {% endif %}
+    <p class="help-text">Accepted quantity is added to inventory. Rejected quantity is not added.</p>
+</section>
+
+<section class="panel">
+    <h2>Inspection history</h2>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Receipt</th>
+                    <th>Result</th>
+                    <th>Accepted</th>
+                    <th>Rejected</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inspection in inspections %}
+                <tr>
+                    <td>{{ inspection.goods_receipt.receipt_number }}</td>
+                    <td><span class="badge">{{ inspection.result }}</span></td>
+                    <td>{{ inspection.accepted_quantity }}</td>
+                    <td>{{ inspection.rejected_quantity }}</td>
+                    <td>{{ inspection.remarks or "—" }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5">No inspections recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
