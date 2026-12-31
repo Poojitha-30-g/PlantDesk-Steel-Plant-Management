@@ -6,11 +6,11 @@ PlantDesk is a full-stack academic project developed using Flask and SQLAlchemy.
 
 The application brings together supplier management, raw material tracking, purchase orders, goods receipts, quality inspections, stock movements and production consumption in one interface.
 
-### 🌐 Live Demo
-
-**[Open PlantDesk](https://plantdesk-steel-plant-management.onrender.com)**
+**Live Demo:** [Open PlantDesk](https://plantdesk-steel-plant-management.onrender.com)
 
 **Source Code:** [GitHub Repository](https://github.com/Poojitha-30-g/PlantDesk-Steel-Plant-Management)
+
+> **Project Scope:** This is an academic project using simulated data. It is not connected to RINL's live ERP, production systems or confidential company information. The Oracle SQL file is a reference schema; the default application uses SQLite.
 
 ---
 
@@ -95,7 +95,15 @@ PlantDesk follows a connected procurement-to-production workflow.
 
 The application maintains stock movement records and checks available inventory before processing stock OUT transactions.
 
-During quality inspection, accepted and rejected quantities are recorded separately. Rejected material is not automatically added to usable inventory.
+During quality inspection, accepted and rejected quantities are recorded separately.
+
+The application validates:
+
+`Accepted Quantity + Rejected Quantity = Received Quantity`
+
+Only accepted quantities are added to usable inventory.
+
+Before saving stock OUT transactions or production consumption records, the application checks whether sufficient inventory is available.
 
 These validations help maintain consistency between material records and inventory transactions.
 
@@ -114,7 +122,7 @@ The application uses eight main relational tables:
 | `production_batches` | Production batch information |
 | `production_consumptions` | Raw material quantities consumed during production |
 
-Primary keys identify individual records, while foreign keys connect related tables and maintain database relationships.
+Primary keys identify each record. Foreign keys connect related tables and help maintain database relationships.
 
 ---
 
@@ -127,22 +135,36 @@ PlantDesk-Steel-Plant-Management/
 │   ├── __init__.py
 │   ├── models.py
 │   ├── routes.py
+│   ├── seed.py
 │   ├── templates/
 │   └── static/
+│
+├── database/
+│   ├── README.md
+│   └── oracle_schema.sql
+│
+├── docs/
+│   ├── PROJECT_SCOPE.md
+│   ├── REPORT_OUTLINE.md
+│   ├── TESTING_CHECKLIST.md
+│   └── evidence/
 │
 ├── screenshots/
 │   ├── dashboard.png
 │   ├── materials.png
 │   ├── purchase-orders.png
-│   └── stock-movements.png
+│   ├── stock-movements.png
+│   └── README.md
 │
 ├── tests/
+│   └── test_workflows.py
 │
 ├── run.py
 ├── requirements.txt
 ├── Dockerfile
 ├── Procfile
 ├── render.yaml
+├── .env.example
 ├── README.md
 └── EXPLANATION.md
 ```
@@ -229,7 +251,7 @@ Tests cover:
 
 The application is containerized using Docker and deployed on Render.
 
-**Live Application:** https://plantdesk-steel-plant-management.onrender.com
+**Live Application:** [PlantDesk](https://plantdesk-steel-plant-management.onrender.com)
 
 Deployment components:
 
@@ -239,7 +261,7 @@ Deployment components:
 
 The repository includes `Dockerfile`, `render.yaml` and `Procfile` deployment configuration files.
 
-The running application uses the `PORT` environment variable provided by Render.
+The currently deployed Render service uses the Dockerfile and binds Gunicorn to the `PORT` environment variable provided by Render.
 
 **Deployment Limitation:** The current demo uses SQLite. Render's standard filesystem is ephemeral, so database changes may not persist across restarts or redeployments. A persistent database is required for production use.
 
@@ -277,3 +299,8 @@ The project focuses on relational database design, CRUD operations, connected bu
 For a detailed explanation of the architecture, implementation, database relationships and interview preparation, refer to **[EXPLANATION.md](EXPLANATION.md)**.
 
 **Built with Python, Flask, SQLAlchemy, SQLite and Docker.**
+
+**Developed by:** Gedela Siva Sai Poojitha  
+**B.Tech:** Computer Science and Engineering, IIIT Manipur
+
+**GitHub:** [Poojitha-30-g](https://github.com/Poojitha-30-g)
