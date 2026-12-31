@@ -1,71 +1,77 @@
 # PlantDesk — Steel Plant Inventory & Production Management
 
-PlantDesk is an academic inventory and production management prototype built to practise database design and business workflows used in a steel-plant setting. It brings supplier records, material balances, purchase orders, goods receipts, quality checks and production consumption into one Flask application.
+PlantDesk is a web-based inventory and production management prototype developed using Flask and SQLAlchemy. It demonstrates how suppliers, raw materials, purchase orders, goods receipts, quality inspections, stock movements and production consumption can be managed through connected database workflows.
 
-> **Project scope:** PlantDesk uses simulated data. It is not connected to RINL's live ERP, production systems or confidential company information. The Oracle SQL file is a reference schema, not proof of a working Oracle deployment.
+**Live Demo:** https://plantdesk-steel-plant-management.onrender.com
+
+> **Project Scope:** This is an academic project using simulated data. It is not connected to RINL's live ERP, production systems or confidential company information. The Oracle SQL file is a reference schema; the default application uses SQLite.
 
 ## Screenshots
 
-Add real screenshots from your running application in this section:
-
 | Dashboard | Materials |
 | --- | --- |
-| `screenshots/dashboard.png` | `screenshots/materials.png` |
+| ![Dashboard](screenshots/dashboard.png) | ![Materials](screenshots/materials.png) |
 
-| Purchase orders | Stock movements |
+| Purchase Orders | Stock Movements |
 | --- | --- |
-| `screenshots/purchase-orders.png` | `screenshots/stock-movements.png` |
+| ![Purchase Orders](screenshots/purchase-orders.png) | ![Stock Movements](screenshots/stock-movements.png) |
 
-## What the application covers
+## Features
 
-- Dashboard summary for materials, low-stock alerts, pending purchase orders and recorded stock.\n- Stock-by-material horizontal bar chart, recent IN/OUT activity feed and orange-highlighted low-stock alert card.
-- Supplier and raw-material registers.
+- Dashboard with material summaries, low-stock alerts and pending purchase orders.
+- Stock-by-material chart and recent IN/OUT activity.
+- Supplier and raw-material management.
 - Purchase order creation and goods receipt tracking.
 - Quality inspection with accepted and rejected quantities.
-- Stock IN and OUT movements with an inventory balance check.
-- Production batches with raw-material consumption.
+- Stock IN and OUT movements with inventory balance validation.
+- Production batches and raw-material consumption tracking.
 - Inventory and purchase-order reports.
-- Material search, stock-level filters, transaction history, material editing and guarded deletion.
-- Responsive layout designed for desktop and smaller screens.
+- Material search, stock-level filters and transaction history.
+- Material editing and guarded deletion.
+- Responsive interface for desktop and smaller screens.
 
-## Material maintenance and safe deletion
-
-Material details can be edited without changing the current stock balance. Material deletion is a POST-only action with a browser confirmation popup. Before deletion, PlantDesk checks purchase orders, goods receipts, quality inspections, stock transactions and production consumption records. Purchase, receipt, quality or production links always block deletion so operational history is retained. If stock movements are the only links, deletion requires an explicit checkbox confirming that those movements will also be removed.
-
-To clean the known accidental demo record from an existing Render SQLite demo database, set the Render environment variable `PLANTDESK_CLEANUP_TEST_MATERIAL` to `RM-005` and deploy once. Startup cleanup matches both the exact code `RM-005` and exact name `poiuyg`, refuses to proceed if purchase orders or production records are linked, and removes only that material plus its linked stock movements. After the deployment log confirms cleanup, remove the environment variable and redeploy. Do not set this variable for any other material.
-
-## Main workflow
+## Main Workflow
 
 **Supplier → Purchase Order → Goods Receipt → Quality Inspection → Stock IN → Production Batch → Stock OUT**
 
-A goods receipt does not automatically increase usable inventory. The quality inspection records accepted and rejected quantities. Only the accepted quantity is added to stock. During production, the application checks that the requested material consumption does not exceed the available balance.
+A goods receipt does not automatically increase usable inventory. Quality inspection records accepted and rejected quantities. Only the accepted quantity is added to stock.
 
-## Technology
+During production, the application checks that requested material consumption does not exceed the available inventory balance.
 
-- Python and Flask
-- Flask-SQLAlchemy / SQLAlchemy
-- SQLite for the default local database
-- Jinja templates, HTML and CSS
-- Docker and Gunicorn for deployment
+## Technology Stack
 
-## Database design
+- **Backend:** Python, Flask
+- **Database ORM:** Flask-SQLAlchemy / SQLAlchemy
+- **Database:** SQLite
+- **Frontend:** HTML, CSS, JavaScript and Jinja templates
+- **Deployment:** Docker, Gunicorn and Render
+- **Testing:** Pytest
 
-The application currently uses eight main tables:
+## Database Design
+
+The application uses eight main tables:
 
 | Table | Purpose |
 | --- | --- |
 | `suppliers` | Supplier contact and address records |
-| `materials` | Material master and current stock |
+| `materials` | Material details and current stock |
 | `purchase_orders` | Material orders linked to suppliers and materials |
 | `goods_receipts` | Quantities received against purchase orders |
-| `quality_inspections` | Accepted/rejected quantities for a receipt |
-| `stock_transactions` | Auditable stock IN and OUT movements |
+| `quality_inspections` | Accepted and rejected quantities for a receipt |
+| `stock_transactions` | Stock IN and OUT movement history |
 | `production_batches` | Production batch details |
-| `production_consumptions` | Material quantities used by a batch |
+| `production_consumptions` | Material quantities used by production batches |
 
-Primary keys identify each record. Foreign keys connect purchase orders to suppliers/materials, receipts to purchase orders, inspections to receipts, stock movements to materials, and production consumptions to batches/materials.
+Primary keys identify each record. Foreign keys connect related tables and help maintain database relationships.
 
-## Run locally (Ubuntu)
+## Run Locally
+
+### Prerequisites
+
+- Python 3
+- Git
+
+### Installation
 
 ```bash
 git clone https://github.com/Poojitha-30-g/PlantDesk-Steel-Plant-Management.git
@@ -73,6 +79,7 @@ cd PlantDesk-Steel-Plant-Management
 
 python3 -m venv .venv
 source .venv/bin/activate
+
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 
@@ -80,38 +87,40 @@ cp .env.example .env
 python run.py
 ```
 
-Open `http://127.0.0.1:5000`.
+Open the application at `http://127.0.0.1:5000`.
 
-The application creates its tables on first launch and inserts sample suppliers/materials when the database has no material records. The default SQLite database is suitable for local learning and demonstration.
+The application creates its database tables on first launch and inserts sample suppliers and materials when the database has no material records.
 
-## Run tests
+## Run Tests
 
 ```bash
 python -m pip install pytest
 python -m pytest -q
 ```
 
-The tests cover dashboard loading, stock-in updates, prevention of stock-out beyond the available balance, accepted/rejected inspection quantities, material editing, duplicate-code validation, linked-record deletion blocking, explicit stock-movement deletion confirmation and the exact-match demo cleanup helper.
+The tests cover dashboard loading, stock updates, prevention of stock-out beyond available inventory, accepted and rejected inspection quantities, material editing, duplicate-code validation, linked-record deletion blocking and explicit stock-movement deletion confirmation.
 
-## Deploy to Render
+## Deployment
 
-The repository includes `render.yaml` and `Procfile`. To deploy:
+The repository includes `render.yaml` and `Procfile` for deployment.
 
 1. Push the project to GitHub.
-2. In Render, choose **New → Blueprint** and select this repository.
-3. Review the service settings and deploy.
-4. Open the generated service URL and check the dashboard.
+2. In Render, select **New → Blueprint**.
+3. Connect the GitHub repository.
+4. Review the service configuration.
+5. Deploy and open the generated application URL.
 
-The demo uses SQLite and sample records. Render's standard filesystem is ephemeral, so changes made in a free instance may reset after a restart or redeploy. For persistent production data, configure a supported persistent database and update `DATABASE_URL`.
+**Deployment note:** The demo uses SQLite. Render's standard filesystem is ephemeral, so data may reset after a restart or redeployment. Persistent production data would require a supported persistent database and appropriate configuration.
 
-## Important limitations
+## Limitations
 
 - All sample records are fictional.
-- No connection exists to RINL ERP or a live steel-plant system.
-- Oracle schema files are provided for database-learning reference; the default app uses SQLite.
+- The application is not connected to RINL ERP or any live steel-plant system.
+- The Oracle schema is provided for database-learning reference only.
+- The default application database is SQLite.
+- Authentication, role-based access, production-grade audit controls and persistent hosted database storage are not implemented.
 - The project is an educational prototype and is not intended for operational plant decisions.
-- Authentication, role-based access, audit controls and production-grade database backups are future work.
 
-## Project explanation
+## Project Explanation
 
-See [`EXPLANATION.md`](EXPLANATION.md) for the architecture, workflow, stock validation rules and a short interview explanation.
+For a detailed explanation of the architecture, database relationships, business workflows, stock validation rules and interview questions, see [EXPLANATION.md](EXPLANATION.md).
