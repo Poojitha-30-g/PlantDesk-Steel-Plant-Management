@@ -1,104 +1,283 @@
-# PlantDesk — Project Explanation
+# PlantDesk — Technical Project Explanation
 
-## 1. What problem does it address?
+## 1. Project Overview
 
-A steel plant handles many raw materials, suppliers, deliveries and production activities. PlantDesk is a small academic prototype that keeps these records connected. Instead of maintaining unrelated lists, a user can follow a material from a supplier purchase order through receipt and inspection, then see how it enters and leaves inventory.
+PlantDesk is a web-based steel plant inventory and production management prototype developed using Python, Flask, SQLAlchemy, SQLite, HTML and CSS.
 
-The project uses fictional sample data. It is not integrated with RINL's live ERP or any real plant system.
+The project demonstrates how common steel plant inventory workflows can be managed through a connected database application. It brings supplier records, raw materials, purchase orders, goods receipts, quality inspections, stock movements and production consumption into one system.
 
-## 2. Application structure
+The main objective was to practise relational database design, implement business rules and understand how different operational records are connected.
 
-- `run.py` creates the Flask application and starts the local server.
-- `app/__init__.py` configures Flask, connects SQLAlchemy, registers routes, creates tables and loads initial sample data into an empty database.
-- `app/models.py` defines the eight database models and their relationships.
-- `app/routes.py` contains the page routes and the business rules for material, purchasing, receipt, inspection, stock and production actions, including material edit and guarded delete checks.
-- `app/seed.py` adds fictional suppliers, materials and opening stock movements for a first-time demo.
-- `app/templates/` contains the Jinja HTML pages.
-- `app/static/css/style.css` contains the responsive interface styles.
-- `database/oracle_schema.sql` is a reference schema for Oracle learning; the default application database is SQLite.
-- `tests/` contains automated checks for important workflows.
+**Important:** PlantDesk is an academic prototype that uses fictional sample data. It is not connected to RINL's live ERP, production systems or confidential company information.
 
-## 3. Database relationships
+**Live Demo:** https://plantdesk-steel-plant-management.onrender.com
 
-The eight main tables are:
+## 2. Problem Statement
 
-1. `suppliers`: one supplier can be linked to multiple purchase orders.
-2. `materials`: stores the material code, category, unit, minimum level and current balance.
-3. `purchase_orders`: each order references one supplier and one material.
-4. `goods_receipts`: each receipt references a purchase order.
-5. `quality_inspections`: each receipt can have one inspection record.
-6. `stock_transactions`: each stock movement references a material.
-7. `production_batches`: stores the output and status of a production batch.
-8. `production_consumptions`: links a production batch to each material consumed.
+In a steel plant environment, inventory activities involve multiple connected processes:
 
-Each table has a primary key. Foreign keys keep related records connected and help prevent orphaned references.
+- Maintaining supplier and raw-material information.
+- Creating purchase orders for required materials.
+- Recording received quantities.
+- Inspecting the quality of received materials.
+- Updating inventory balances.
+- Tracking material consumption during production.
 
-## 4. How the inventory workflow works
+Managing these activities through disconnected records can make it difficult to understand material availability and transaction history.
 
-### Purchase and receipt
+PlantDesk demonstrates how these workflows can be organised in a single application using a relational database.
 
-A user selects a supplier and material to create a purchase order. When goods arrive, a goods receipt records the quantity received. The route checks that cumulative receipts do not exceed the ordered quantity.
+## 3. Technology Stack
 
-### Quality inspection
+| Technology | Purpose |
+| --- | --- |
+| Python | Main programming language |
+| Flask | Backend web framework |
+| Flask-SQLAlchemy | Database integration |
+| SQLAlchemy | ORM and database operations |
+| SQLite | Default application database |
+| HTML | Web page structure |
+| CSS | Interface styling and responsiveness |
+| Jinja | Dynamic HTML templates |
+| Docker | Containerisation |
+| Gunicorn | Application server |
+| Render | Cloud deployment |
+| Pytest | Automated testing |
 
-The user enters accepted and rejected quantities. The application checks:
+## 4. Application Architecture
 
-`accepted quantity + rejected quantity = received quantity`
+PlantDesk follows a simple Flask-based application structure.
 
-Only the accepted quantity is added to the material's current stock. A corresponding `IN` stock transaction is recorded so the movement has a history entry.
+### Main components
 
-### Stock movement
+- **Frontend:** HTML templates, Jinja and CSS provide the user interface.
+- **Backend:** Flask routes handle requests, application logic and validation.
+- **Database layer:** SQLAlchemy models represent database tables and relationships.
+- **Database:** SQLite stores application records in the default configuration.
+- **Testing:** Pytest checks important application workflows and business rules.
 
-A manual stock `IN` increases the material balance. A stock `OUT` decreases it. Before an OUT movement is saved, the application checks that the requested quantity is not greater than the current balance.
+### Important project files
 
-### Production consumption
+| File or Folder | Responsibility |
+| --- | --- |
+| `run.py` | Creates the Flask application and starts the server |
+| `app/__init__.py` | Configures Flask, initialises SQLAlchemy, registers routes and creates tables |
+| `app/models.py` | Defines the eight database models and relationships |
+| `app/routes.py` | Contains application routes and business logic |
+| `app/seed.py` | Inserts fictional sample suppliers, materials and opening stock movements |
+| `app/templates/` | Contains Jinja HTML templates |
+| `app/static/css/style.css` | Contains interface styling and responsive layout |
+| `database/oracle_schema.sql` | Reference Oracle database schema |
+| `tests/` | Contains automated tests |
 
-A production batch can include material consumption entries. Each quantity is checked against the material balance before the database transaction is committed. The application then reduces the stock and records an OUT movement for each material.
+## 5. Database Design
 
-## 5. Why use Flask and SQLAlchemy?
+The application uses eight main relational database tables.
 
-Flask provides a small web framework for the routes and pages. SQLAlchemy maps Python classes to database tables, so the application can work with records using Python objects and relationships rather than building every SQL statement manually. SQLite makes the project easy to run locally without setting up a separate database server.
+| Table | Description |
+| --- | --- |
+| `suppliers` | Stores supplier contact and address information |
+| `materials` | Stores material codes, names, categories, units, minimum stock and current balance |
+| `purchase_orders` | Stores orders linked to suppliers and materials |
+| `goods_receipts` | Records quantities received against purchase orders |
+| `quality_inspections` | Stores accepted and rejected quantities |
+| `stock_transactions` | Maintains stock IN and OUT movement records |
+| `production_batches` | Stores production batch details |
+| `production_consumptions` | Records materials consumed by production batches |
 
-## 6. Two-minute recruiter explanation
+### Database relationships
 
-"PlantDesk is a Flask and SQLAlchemy-based steel-plant inventory and production management prototype. I built it to practise relational database design and connect common inventory workflows.
+1. One supplier can be associated with multiple purchase orders.
+2. Each purchase order references one supplier and one material.
+3. A purchase order can have goods receipt records.
+4. Each goods receipt references its purchase order.
+5. Each receipt can have one quality inspection record.
+6. Each stock transaction references a material.
+7. A production batch can contain multiple material consumption records.
+8. Each production consumption record references a production batch and a material.
 
-It has eight main tables for suppliers, materials, purchase orders, goods receipts, quality inspections, stock transactions, production batches and production consumption. A purchase order is linked to a supplier and a material. When goods arrive, a receipt is created and then inspected. The important business rule is that only the accepted quantity is added to usable stock, while accepted plus rejected must equal the received quantity.
+Primary keys uniquely identify records. Foreign keys connect related records and help maintain referential integrity.
 
-The stock module records IN and OUT movements and prevents an issue from exceeding available stock. The production module applies the same check when materials are consumed by a batch. I used Flask for the application, SQLAlchemy for database access, SQLite for the default database, and HTML/CSS/Jinja for the interface. The records are simulated and the project is not connected to a live steel-plant ERP."
+## 6. Main Application Workflow
 
-## 7. Interview questions to practise
+The main workflow is:
 
-**Q: Why do you keep a stock transaction table if the material table already has current stock?**  
-A: The material table gives the current balance, while the transaction table preserves the movement history. That makes it possible to understand why the balance changed.
+**Supplier → Purchase Order → Goods Receipt → Quality Inspection → Stock IN → Production Batch → Stock OUT**
 
-**Q: Why is accepted quantity the only quantity added to inventory?**  
-A: Rejected material should not be treated as usable stock. The inspection route adds only the accepted amount and records that amount as a stock IN movement.
+### 6.1 Supplier Management
 
-**Q: How do you prevent negative stock?**  
-A: Before saving a stock OUT or production consumption, the route compares the requested quantity with the material's current balance. If it is larger, the operation is rejected and the database session is rolled back.
+Supplier records contain contact and address information. These records are used when creating purchase orders.
 
-**Q: What does SQLAlchemy do here?**  
-A: It maps Python model classes to database tables and handles queries, relationships and database transactions.
+### 6.2 Purchase Order Management
 
-**Q: Is this connected to RINL's ERP or Oracle production database?**  
-A: No. It is an educational prototype with simulated data. The Oracle SQL file is a reference schema only; the default application uses SQLite.
+A user selects a supplier and material and creates a purchase order with the required quantity.
 
-**Q: What would you improve next?**  
-A: Add authentication and role-based access, stronger audit logging, database migrations, persistent hosted storage, and more detailed reporting after validating the requirements.
+Each purchase order is connected to its supplier and material through foreign keys.
 
-## 8. Material editing and guarded deletion
+### 6.3 Goods Receipt
 
-The material edit page updates the material code, name, category, unit and minimum stock. It deliberately leaves the current stock balance unchanged. Duplicate material codes are rejected.
+When materials arrive, a goods receipt records the received quantity against the purchase order.
 
-Deletion is a POST action with a browser confirmation prompt. Before deleting, the route counts linked purchase orders, goods receipts, quality inspections, stock transactions and production consumption records. Purchase orders, receipts, inspections and production consumption always block deletion to preserve operational history. If stock transactions are the only linked records, the user must tick a separate confirmation checkbox before those movements and the material are deleted together.
+The application checks that cumulative received quantities do not exceed the ordered quantity.
 
-The optional one-time Render cleanup uses `PLANTDESK_CLEANUP_TEST_MATERIAL=RM-005`. It only matches the exact material code and expected name `poiuyg`, checks for purchase-order and production links, and removes only the matching test material and its stock transactions. The environment variable should be removed after the successful cleanup deployment.
+### 6.4 Quality Inspection
 
-## 9. Known limitations
+After receipt, the material undergoes a quality inspection.
 
-- The app is a learning prototype, not a production inventory system.
-- Sample data is fictional and is inserted only when the database has no material records.
-- SQLite is the default database. The Oracle schema is not an active integration.
-- Render's standard filesystem is ephemeral; persistent storage needs a managed database or persistent disk.
-- Authentication, permissions and production-grade audit controls are not implemented.
+The application checks the following condition:
+
+`Accepted Quantity + Rejected Quantity = Received Quantity`
+
+Only accepted material is added to usable inventory.
+
+A corresponding stock IN transaction is recorded to maintain the movement history.
+
+### 6.5 Stock Management
+
+The stock module records two types of movements:
+
+- **Stock IN:** Increases the available material balance.
+- **Stock OUT:** Decreases the available material balance.
+
+Before saving a stock OUT transaction, the application checks whether sufficient inventory is available.
+
+If the requested quantity exceeds the current balance, the operation is rejected.
+
+### 6.6 Production Management
+
+Production batches record production details and the materials consumed.
+
+Before saving production consumption, the application checks the available material balance.
+
+After successful validation, the material balance is reduced and a corresponding stock OUT transaction is recorded.
+
+## 7. Material Editing and Guarded Deletion
+
+PlantDesk supports material editing and controlled deletion.
+
+### Material editing
+
+Users can update:
+
+- Material code
+- Material name
+- Category
+- Unit
+- Minimum stock level
+
+Editing material details does not change the existing stock balance.
+
+Duplicate material codes are rejected.
+
+### Guarded deletion
+
+Material deletion uses a POST request and a browser confirmation prompt.
+
+Before deletion, the application checks linked records, including:
+
+- Purchase orders
+- Goods receipts
+- Quality inspections
+- Stock transactions
+- Production consumption records
+
+Purchase, receipt, quality inspection and production links block deletion to preserve operational history.
+
+If stock movements are the only linked records, deletion requires an additional explicit confirmation before the material and its linked stock movements are removed.
+
+## 8. Important Business Rules
+
+| Business Rule | Application Behaviour |
+| --- | --- |
+| Received quantity | Cannot exceed the ordered quantity |
+| Quality inspection | Accepted + rejected must equal received quantity |
+| Inventory update | Only accepted quantity is added to usable stock |
+| Stock OUT | Cannot exceed available stock |
+| Production consumption | Cannot exceed available material balance |
+| Material editing | Does not modify current stock |
+| Duplicate material code | Rejected during validation |
+| Material deletion | Blocked when protected operational records are linked |
+
+These rules help maintain consistency between related application records.
+
+## 9. Why Flask and SQLAlchemy?
+
+### Why Flask?
+
+Flask is a lightweight Python web framework. It provides routing and request handling without requiring a large application structure.
+
+It was suitable for building the different pages and workflows of PlantDesk.
+
+### Why SQLAlchemy?
+
+SQLAlchemy is an Object Relational Mapper (ORM).
+
+It maps Python classes to database tables and allows the application to work with database records using Python objects.
+
+It also supports relationships, queries and database transactions.
+
+### Why SQLite?
+
+SQLite is lightweight and does not require a separate database server. It makes the project easier to run locally and demonstrate.
+
+The project also includes an Oracle SQL reference schema for database-learning purposes. The default Flask application does not use an active Oracle database connection.
+
+## 10. Testing
+
+Pytest is used to test important application workflows.
+
+The test coverage includes:
+
+- Dashboard loading.
+- Stock IN updates.
+- Prevention of stock OUT beyond available inventory.
+- Accepted and rejected quality inspection quantities.
+- Material editing.
+- Duplicate material-code validation.
+- Blocking deletion when protected records are linked.
+- Explicit confirmation for deleting linked stock movements.
+- Exact-match demo cleanup helper.
+
+The test suite was run successfully with the following result:
+
+**16 passed, 170 warnings, 9 subtests passed.**
+
+The warnings included SQLAlchemy datetime deprecation warnings; they did not cause test failures.
+
+## 11. Deployment
+
+PlantDesk is deployed using Render.
+
+The repository includes:
+
+- `Dockerfile` for containerisation.
+- `Procfile` for the application start command.
+- `render.yaml` for Render service configuration.
+- Gunicorn as the application server.
+
+The live application is available at:
+
+https://plantdesk-steel-plant-management.onrender.com
+
+**Deployment limitation:** The current demo uses SQLite. Render's standard filesystem is ephemeral, so data may reset after a restart or redeployment. Persistent production data would require a supported persistent database configuration.
+
+## 12. Known Limitations and Future Improvements
+
+### Current limitations
+
+- The project uses fictional sample data.
+- It is not connected to a live steel plant or RINL ERP.
+- SQLite is the default database.
+- The Oracle SQL file is a reference schema, not an active integration.
+- Authentication and role-based permissions are not implemented.
+- Production-grade audit controls and persistent hosted database storage are not implemented.
+
+### Possible future improvements
+
+- Add user authentication and role-based access.
+- Introduce a persistent PostgreSQL database.
+- Add stronger audit logging.
+- Improve reporting and inventory analytics.
+- Add database migrations.
+- Expand automated test coverage.
+
