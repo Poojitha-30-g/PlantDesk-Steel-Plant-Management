@@ -1,126 +1,279 @@
 # PlantDesk — Steel Plant Inventory & Production Management
 
-PlantDesk is a web-based inventory and production management prototype developed using Flask and SQLAlchemy. It demonstrates how suppliers, raw materials, purchase orders, goods receipts, quality inspections, stock movements and production consumption can be managed through connected database workflows.
+**A database-driven web application for managing steel plant inventory, procurement, quality inspection and production workflows.**
 
-**Live Demo:** https://plantdesk-steel-plant-management.onrender.com
+PlantDesk is a full-stack academic project developed using Flask and SQLAlchemy. It demonstrates how different steel plant operations can be connected through a structured inventory and production management system.
 
-> **Project Scope:** This is an academic project using simulated data. It is not connected to RINL's live ERP, production systems or confidential company information. The Oracle SQL file is a reference schema; the default application uses SQLite.
+The application brings together supplier management, raw material tracking, purchase orders, goods receipts, quality inspections, stock movements and production consumption in one interface.
+
+### 🌐 Live Demo
+
+**[Open PlantDesk](https://plantdesk-steel-plant-management.onrender.com)**
+
+**Source Code:** [GitHub Repository](https://github.com/Poojitha-30-g/PlantDesk-Steel-Plant-Management)
+
+---
 
 ## Screenshots
 
-| Dashboard | Materials |
-| --- | --- |
-| ![Dashboard](screenshots/dashboard.png) | ![Materials](screenshots/materials.png) |
+### 1. Dashboard
 
-| Purchase Orders | Stock Movements |
-| --- | --- |
-| ![Purchase Orders](screenshots/purchase-orders.png) | ![Stock Movements](screenshots/stock-movements.png) |
+Provides an overview of material availability, total stock, pending purchase orders, low-stock alerts and recent inventory activity.
+
+![PlantDesk Dashboard](screenshots/dashboard.png)
+
+### 2. Materials Management
+
+Displays raw material information, current stock levels and material categories. Supports material search, stock filtering, editing and guarded deletion.
+
+![Materials Management](screenshots/materials.png)
+
+### 3. Purchase Orders
+
+Provides an interface to create and manage purchase orders for materials from registered suppliers.
+
+![Purchase Orders](screenshots/purchase-orders.png)
+
+### 4. Stock Movements
+
+Maintains stock IN and OUT transaction records and provides visibility into inventory movement history.
+
+![Stock Movements](screenshots/stock-movements.png)
+
+---
 
 ## Features
 
-- Dashboard with material summaries, low-stock alerts and pending purchase orders.
-- Stock-by-material chart and recent IN/OUT activity.
-- Supplier and raw-material management.
-- Purchase order creation and goods receipt tracking.
-- Quality inspection with accepted and rejected quantities.
-- Stock IN and OUT movements with inventory balance validation.
-- Production batches and raw-material consumption tracking.
-- Inventory and purchase-order reports.
-- Material search, stock-level filters and transaction history.
-- Material editing and guarded deletion.
-- Responsive interface for desktop and smaller screens.
+- **Inventory Dashboard:** Displays material summaries, low-stock alerts, pending purchase orders and recent stock activity.
+- **Material Management:** Add, view, search, filter and edit raw material records.
+- **Supplier Management:** Maintain supplier information and related procurement records.
+- **Purchase Order Management:** Create and track purchase orders.
+- **Goods Receipt Management:** Record material quantities received against purchase orders.
+- **Quality Inspection:** Record accepted and rejected quantities during material inspection.
+- **Stock Management:** Maintain stock IN and OUT transactions with inventory balance validation.
+- **Production Management:** Create production batches and record raw material consumption.
+- **Reports:** View inventory and purchase order information.
+- **Data Validation:** Prevent invalid stock deductions and deletion of materials with linked records.
+- **Responsive Interface:** Provides a usable interface across desktop and smaller screens.
 
-## Main Workflow
-
-**Supplier → Purchase Order → Goods Receipt → Quality Inspection → Stock IN → Production Batch → Stock OUT**
-
-A goods receipt does not automatically increase usable inventory. Quality inspection records accepted and rejected quantities. Only the accepted quantity is added to stock.
-
-During production, the application checks that requested material consumption does not exceed the available inventory balance.
+---
 
 ## Technology Stack
 
-- **Backend:** Python, Flask
-- **Database ORM:** Flask-SQLAlchemy / SQLAlchemy
-- **Database:** SQLite
-- **Frontend:** HTML, CSS, JavaScript and Jinja templates
-- **Deployment:** Docker, Gunicorn and Render
-- **Testing:** Pytest
+| Component | Technology |
+|---|---|
+| Programming Language | Python |
+| Backend Framework | Flask |
+| Database ORM | Flask-SQLAlchemy / SQLAlchemy |
+| Database | SQLite |
+| Frontend | HTML, CSS, JavaScript |
+| Template Engine | Jinja |
+| Containerization | Docker |
+| Application Server | Gunicorn |
+| Deployment | Render |
+| Testing | Pytest |
+| Version Control | Git and GitHub |
 
-## Database Design
+---
 
-The application uses eight main tables:
+## How the Application Works
+
+PlantDesk follows a connected procurement-to-production workflow.
+
+**Supplier → Purchase Order → Goods Receipt → Quality Inspection → Stock IN → Production Batch → Stock OUT**
+
+1. A supplier is registered in the application.
+2. A purchase order is created for the required raw material.
+3. Received quantities are recorded through goods receipts.
+4. Quality inspections determine accepted and rejected quantities.
+5. Only accepted quantities are added to usable inventory.
+6. Production batches are created to record manufacturing activities.
+7. Material consumption is recorded against production batches.
+8. Available inventory is validated before stock deductions.
+
+### Inventory Validation
+
+The application maintains stock movement records and checks available inventory before processing stock OUT transactions.
+
+During quality inspection, accepted and rejected quantities are recorded separately. Rejected material is not automatically added to usable inventory.
+
+These validations help maintain consistency between material records and inventory transactions.
+
+### Database Design
+
+The application uses eight main relational tables:
 
 | Table | Purpose |
-| --- | --- |
-| `suppliers` | Supplier contact and address records |
-| `materials` | Material details and current stock |
-| `purchase_orders` | Material orders linked to suppliers and materials |
-| `goods_receipts` | Quantities received against purchase orders |
-| `quality_inspections` | Accepted and rejected quantities for a receipt |
+|---|---|
+| `suppliers` | Supplier contact and address information |
+| `materials` | Raw material details and current stock |
+| `purchase_orders` | Purchase orders linked to suppliers and materials |
+| `goods_receipts` | Received quantities against purchase orders |
+| `quality_inspections` | Accepted and rejected inspection quantities |
 | `stock_transactions` | Stock IN and OUT movement history |
-| `production_batches` | Production batch details |
-| `production_consumptions` | Material quantities used by production batches |
+| `production_batches` | Production batch information |
+| `production_consumptions` | Raw material quantities consumed during production |
 
-Primary keys identify each record. Foreign keys connect related tables and help maintain database relationships.
+Primary keys identify individual records, while foreign keys connect related tables and maintain database relationships.
 
-## Run Locally
+---
+
+## Project Structure
+
+```text
+PlantDesk-Steel-Plant-Management/
+│
+├── app/
+│   ├── __init__.py
+│   ├── models.py
+│   ├── routes.py
+│   ├── templates/
+│   └── static/
+│
+├── screenshots/
+│   ├── dashboard.png
+│   ├── materials.png
+│   ├── purchase-orders.png
+│   └── stock-movements.png
+│
+├── tests/
+│
+├── run.py
+├── requirements.txt
+├── Dockerfile
+├── Procfile
+├── render.yaml
+├── README.md
+└── EXPLANATION.md
+```
+
+---
+
+## Setup
 
 ### Prerequisites
 
 - Python 3
 - Git
+- pip
 
-### Installation
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Poojitha-30-g/PlantDesk-Steel-Plant-Management.git
+
 cd PlantDesk-Steel-Plant-Management
+```
 
+### 2. Create and activate a virtual environment
+
+```bash
 python3 -m venv .venv
+
 source .venv/bin/activate
+```
 
+### 3. Install dependencies
+
+```bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt
 
+pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+```bash
 cp .env.example .env
+```
+
+### 5. Run the application
+
+```bash
 python run.py
 ```
 
-Open the application at `http://127.0.0.1:5000`.
+Open the application in your browser:
+
+`http://127.0.0.1:5000`
 
 The application creates its database tables on first launch and inserts sample suppliers and materials when the database has no material records.
 
-## Run Tests
+---
+
+## Running the Tests
+
+PlantDesk uses Pytest to test important application functionality and inventory operations.
+
+Run the test suite:
 
 ```bash
 python -m pip install pytest
+
 python -m pytest -q
 ```
 
-The tests cover dashboard loading, stock updates, prevention of stock-out beyond available inventory, accepted and rejected inspection quantities, material editing, duplicate-code validation, linked-record deletion blocking and explicit stock-movement deletion confirmation.
+Tests cover:
+
+- Dashboard loading.
+- Stock updates and inventory validation.
+- Prevention of stock deductions beyond available inventory.
+- Accepted and rejected quality inspection quantities.
+- Material editing and duplicate-code validation.
+- Prevention of deleting materials with linked records.
+- Explicit confirmation for stock movement deletion.
+
+---
 
 ## Deployment
 
-The repository includes `render.yaml` and `Procfile` for deployment.
+The application is containerized using Docker and deployed on Render.
 
-1. Push the project to GitHub.
-2. In Render, select **New → Blueprint**.
-3. Connect the GitHub repository.
-4. Review the service configuration.
-5. Deploy and open the generated application URL.
+**Live Application:** https://plantdesk-steel-plant-management.onrender.com
 
-**Deployment note:** The demo uses SQLite. Render's standard filesystem is ephemeral, so data may reset after a restart or redeployment. Persistent production data would require a supported persistent database and appropriate configuration.
+Deployment components:
 
-## Limitations
+- Docker for containerization.
+- Gunicorn as the WSGI application server.
+- Render for hosting the web application.
 
-- All sample records are fictional.
-- The application is not connected to RINL ERP or any live steel-plant system.
-- The Oracle schema is provided for database-learning reference only.
-- The default application database is SQLite.
-- Authentication, role-based access, production-grade audit controls and persistent hosted database storage are not implemented.
-- The project is an educational prototype and is not intended for operational plant decisions.
+The repository includes `Dockerfile`, `render.yaml` and `Procfile` deployment configuration files.
 
-## Project Explanation
+The running application uses the `PORT` environment variable provided by Render.
 
-For a detailed explanation of the architecture, database relationships, business workflows, stock validation rules and interview questions, see [EXPLANATION.md](EXPLANATION.md).
+**Deployment Limitation:** The current demo uses SQLite. Render's standard filesystem is ephemeral, so database changes may not persist across restarts or redeployments. A persistent database is required for production use.
+
+---
+
+## Current Limitations
+
+- Uses simulated data for academic demonstration.
+- Not connected to RINL's live ERP or production systems.
+- SQLite is used as the default application database.
+- Oracle SQL is included as a reference schema and is not used by the running application.
+- Authentication and role-based access control are not implemented.
+- Production-grade audit controls are not implemented.
+- Persistent hosted database storage is not configured.
+
+---
+
+## Future Improvements
+
+- Implement authentication and role-based access control.
+- Integrate a persistent relational database.
+- Introduce detailed audit logs for inventory operations.
+- Add advanced inventory analytics and reporting.
+- Improve production planning and material forecasting.
+- Extend the application with additional procurement and inventory workflows.
+
+---
+
+## About the Project
+
+PlantDesk was developed as an academic project to understand how database concepts and full-stack web development can be applied to inventory and production management workflows.
+
+The project focuses on relational database design, CRUD operations, connected business workflows, inventory validation, backend development, testing and deployment.
+
+For a detailed explanation of the architecture, implementation, database relationships and interview preparation, refer to **[EXPLANATION.md](EXPLANATION.md)**.
+
+**Built with Python, Flask, SQLAlchemy, SQLite and Docker.**
