@@ -1,100 +1,111 @@
-# Steel Plant Inventory & Production Management System
+# PlantDesk — Steel Plant Inventory & Production Management
 
-A beginner-friendly academic DBMS project built with Flask, SQLAlchemy, HTML, CSS and JavaScript-ready templates. The default local database is SQLite. An Oracle 12c Release 2 reference schema is included.
+PlantDesk is an academic inventory and production management prototype built to practise database design and business workflows used in a steel-plant setting. It brings supplier records, material balances, purchase orders, goods receipts, quality checks and production consumption into one Flask application.
 
-## Features
+> **Project scope:** PlantDesk uses simulated data. It is not connected to RINL's live ERP, production systems or confidential company information. The Oracle SQL file is a reference schema, not proof of a working Oracle deployment.
 
-- Dashboard and low-stock overview
-- Supplier register
-- Raw-material register
-- Stock IN and OUT movements
-- Purchase order creation
-- Goods receipt tracking
-- Quality inspection
-- Accepted material quantity updates inventory
-- Production batches with raw-material consumption
-- Inventory and purchase reports
+## Screenshots
 
-## 1. Requirements
+Add real screenshots from your running application in this section:
 
-- Ubuntu or another operating system with Python 3.10+
-- Python virtual environment support
-- A web browser
-- Optional: Docker, Oracle Database 12c Release 2 and DBeaver for the Oracle stage
+| Dashboard | Materials |
+| --- | --- |
+| `screenshots/dashboard.png` | `screenshots/materials.png` |
 
-## 2. Open the project
+| Purchase orders | Stock movements |
+| --- | --- |
+| `screenshots/purchase-orders.png` | `screenshots/stock-movements.png` |
 
-Extract the ZIP. Open the extracted `Steel-Plant-Management-System` folder in VS Code.
+## What the application covers
 
-Open VS Code Terminal and make sure the terminal is in the folder that contains `run.py` and `requirements.txt`.
+- Dashboard summary for materials, low-stock alerts, pending purchase orders and recorded stock.\n- Stock-by-material horizontal bar chart, recent IN/OUT activity feed and orange-highlighted low-stock alert card.
+- Supplier and raw-material registers.
+- Purchase order creation and goods receipt tracking.
+- Quality inspection with accepted and rejected quantities.
+- Stock IN and OUT movements with an inventory balance check.
+- Production batches with raw-material consumption.
+- Inventory and purchase-order reports.
+- Material search, stock-level filters and material transaction history.
+- Responsive layout designed for desktop and smaller screens.
 
-## 3. Create and activate the virtual environment
+## Main workflow
+
+**Supplier → Purchase Order → Goods Receipt → Quality Inspection → Stock IN → Production Batch → Stock OUT**
+
+A goods receipt does not automatically increase usable inventory. The quality inspection records accepted and rejected quantities. Only the accepted quantity is added to stock. During production, the application checks that the requested material consumption does not exceed the available balance.
+
+## Technology
+
+- Python and Flask
+- Flask-SQLAlchemy / SQLAlchemy
+- SQLite for the default local database
+- Jinja templates, HTML and CSS
+- Docker and Gunicorn for deployment
+
+## Database design
+
+The application currently uses eight main tables:
+
+| Table | Purpose |
+| --- | --- |
+| `suppliers` | Supplier contact and address records |
+| `materials` | Material master and current stock |
+| `purchase_orders` | Material orders linked to suppliers and materials |
+| `goods_receipts` | Quantities received against purchase orders |
+| `quality_inspections` | Accepted/rejected quantities for a receipt |
+| `stock_transactions` | Auditable stock IN and OUT movements |
+| `production_batches` | Production batch details |
+| `production_consumptions` | Material quantities used by a batch |
+
+Primary keys identify each record. Foreign keys connect purchase orders to suppliers/materials, receipts to purchase orders, inspections to receipts, stock movements to materials, and production consumptions to batches/materials.
+
+## Run locally (Ubuntu)
 
 ```bash
+git clone https://github.com/Poojitha-30-g/PlantDesk-Steel-Plant-Management.git
+cd PlantDesk-Steel-Plant-Management
+
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-## 4. Install dependencies
-
-```bash
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-```
 
-## 5. Create local configuration
-
-```bash
 cp .env.example .env
-```
-
-The example configuration uses SQLite and is intended for local learning.
-
-## 6. Run the application
-
-```bash
 python run.py
 ```
 
-Open this address in your browser:
+Open `http://127.0.0.1:5000`.
 
-```text
-http://127.0.0.1:5000
+The application creates its tables on first launch and inserts sample suppliers/materials when the database has no material records. The default SQLite database is suitable for local learning and demonstration.
+
+## Run tests
+
+```bash
+python -m pip install pytest
+python -m pytest -q
 ```
 
-Keep the terminal open while using the application. Press `Ctrl+C` in the terminal to stop the development server.
+The tests cover dashboard loading, stock-in updates, prevention of stock-out beyond the available balance, accepted/rejected inspection quantities and material detail history.
 
-## 7. First-use workflow
+## Deploy to Render
 
-1. Review the sample suppliers and materials.
-2. Add a supplier if required.
-3. Add a material if required.
-4. Create a purchase order.
-5. Record a goods receipt.
-6. Inspect the receipt. Accepted quantity enters inventory.
-7. Register a production batch and enter material consumption.
-8. Review stock movements and reports.
+The repository includes `render.yaml` and `Procfile`. To deploy:
 
-## 8. Oracle 12c
+1. Push the project to GitHub.
+2. In Render, choose **New → Blueprint** and select this repository.
+3. Review the service settings and deploy.
+4. Open the generated service URL and check the dashboard.
 
-The project includes `database/oracle_schema.sql` as a reference schema for Oracle Database 12c Release 2 (12.2). The default configuration is SQLite so the application can be explored before Oracle is installed.
+The demo uses SQLite and sample records. Render's standard filesystem is ephemeral, so changes made in a free instance may reset after a restart or redeploy. For persistent production data, configure a supported persistent database and update `DATABASE_URL`.
 
-Oracle setup requires official Oracle installation media, the Oracle license terms, and a correctly built/running Oracle container. Follow the official Oracle Docker image instructions. Do not download database images from unofficial sources.
+## Important limitations
 
-After Oracle is configured, create a dedicated application user, run the reference schema in that user's schema, then configure the `DATABASE_URL` in `.env` with the actual host, port, service name, username and password. Do not copy an example service name without checking your container.
+- All sample records are fictional.
+- No connection exists to RINL ERP or a live steel-plant system.
+- Oracle schema files are provided for database-learning reference; the default app uses SQLite.
+- The project is an educational prototype and is not intended for operational plant decisions.
+- Authentication, role-based access, audit controls and production-grade database backups are future work.
 
-Example URI shape (replace every placeholder with your own settings):
+## Project explanation
 
-```text
-oracle+oracledb://USERNAME:PASSWORD@HOST:1521/?service_name=YOUR_SERVICE_NAME
-```
-
-The Oracle path is a setup stage and must be tested in the target environment. Do not claim Oracle is connected merely because the driver is installed.
-
-## 9. Important notes
-
-- All initial data is simulated.
-- This is an educational prototype, not official steel-plant software.
-- Do not use real confidential company or supplier data.
-- `.env` contains local settings and must not be committed to GitHub.
-- Before changing databases, back up any data you need.
-- Review `docs/PROJECT_SCOPE.md`, `docs/TESTING_CHECKLIST.md` and `docs/REPORT_OUTLINE.md`.
+See [`EXPLANATION.md`](EXPLANATION.md) for the architecture, workflow, stock validation rules and a short interview explanation.

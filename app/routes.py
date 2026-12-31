@@ -7,6 +7,7 @@ from flask import (
     request,
     url_for
 )
+from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
 
 from app import db
@@ -50,6 +51,19 @@ def dashboard():
         if item.current_stock <= item.minimum_stock
     )
 
+    categories = {}
+    for material in materials:
+        category = material.category or "Uncategorised"
+        categories[category] = categories.get(category, 0) + 1
+
+    movement_summary = []
+    for transaction in recent_transactions[:6]:
+        movement_summary.append({
+            "label": transaction.material.name,
+            "type": transaction.transaction_type,
+            "quantity": transaction.quantity,
+        })
+
     return render_template(
         "dashboard.html",
         materials=materials,
@@ -57,7 +71,10 @@ def dashboard():
         total_stock=total_stock,
         low_stock_count=low_stock_count,
         supplier_count=Supplier.query.count(),
-        batch_count=ProductionBatch.query.count()
+        batch_count=ProductionBatch.query.count(),
+        pending_order_count=PurchaseOrder.query.filter_by(status="Pending").count(),
+        categories=categories,
+        movement_summary=movement_summary,
     )
 
 
@@ -85,9 +102,57 @@ def materials():
 
         return redirect(url_for("main.materials"))
 
+    search_text = request.args.get("q", "").strip()
+    stock_filter = request.args.get("status", "all")
+
+    query = Material.query
+    if search_text:
+        pattern = f"%{search_text}%"
+        query = query.filter(
+            or_(
+                Material.name.ilike(pattern),
+                Material.material_code.ilike(pattern),
+                Material.category.ilike(pattern),
+            )
+        )
+
+    materials_list = query.order_by(Material.name).all()
+    if stock_filter == "low":
+        materials_list = [
+            item for item in materials_list
+            if item.current_stock <= item.minimum_stock
+        ]
+    elif stock_filter == "healthy":
+        materials_list = [
+            item for item in materials_list
+            if item.current_stock > item.minimum_stock
+        ]
+
     return render_template(
         "materials.html",
-        materials=Material.query.order_by(Material.name).all()
+        materials=materials_list,
+        search_text=search_text,
+        stock_filter=stock_filter,
+    )
+
+
+@main.route("/materials/<int:material_id>")
+def material_detail(material_id):
+    material = db.session.get(Material, material_id)
+    if material is None:
+        flash("That material could not be found.", "error")
+        return redirect(url_for("main.materials"))
+
+    transactions = (
+        StockTransaction.query
+        .filter_by(material_id=material.id)
+        .order_by(StockTransaction.transaction_date.desc())
+        .all()
+    )
+    return render_template(
+        "material_detail.html",
+        material=material,
+        transactions=transactions,
     )
 
 
@@ -488,3 +553,8 @@ def reports():
             if item.current_stock <= item.minimum_stock
         ]
     )
+
+
+@main.route("/health")
+def health():
+    return {"status": "ok", "application": "PlantDesk"}, 200

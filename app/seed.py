@@ -1,5 +1,5 @@
 from app import db
-from app.models import Material, Supplier, StockTransaction
+from app.models import GoodsReceipt, Material, PurchaseOrder, Supplier, StockTransaction
 
 
 def add_sample_data():
@@ -55,6 +55,44 @@ def add_sample_data():
 
     db.session.add_all(suppliers + materials)
     db.session.flush()
+
+    sample_orders = [
+        PurchaseOrder(
+            order_number="PO-DEMO-001",
+            supplier_id=suppliers[0].id,
+            material_id=materials[0].id,
+            order_quantity=250,
+            unit_price=4200,
+            status="Pending",
+        ),
+        PurchaseOrder(
+            order_number="PO-DEMO-002",
+            supplier_id=suppliers[1].id,
+            material_id=materials[1].id,
+            order_quantity=120,
+            unit_price=3100,
+            status="Partially Received",
+        ),
+        PurchaseOrder(
+            order_number="PO-DEMO-003",
+            supplier_id=suppliers[0].id,
+            material_id=materials[2].id,
+            order_quantity=80,
+            unit_price=1800,
+            status="Pending",
+        ),
+    ]
+    db.session.add_all(sample_orders)
+    db.session.flush()
+
+    db.session.add(
+        GoodsReceipt(
+            receipt_number="GRN-DEMO-001",
+            purchase_order_id=sample_orders[1].id,
+            received_quantity=40,
+            notes="Fictional sample delivery",
+        )
+    )
 
     for material in materials:
         if material.current_stock > 0:
