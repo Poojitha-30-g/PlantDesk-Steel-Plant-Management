@@ -4,17 +4,47 @@
 {% block content %}
 <section class="welcome-row">
     <div><p class="eyebrow">MATERIAL RECORD</p><h1>{{ material.name }}</h1><p class="page-subtitle">{{ material.material_code }} · {{ material.category or "Uncategorised" }}</p></div>
-    <a class="button soft" href="{{ url_for('main.materials') }}">← Back to materials</a>
+    <div class="page-actions">
+        <a class="button soft" href="{{ url_for('main.materials') }}">← Back to materials</a>
+        <a class="button primary" href="{{ url_for('main.edit_material', material_id=material.id) }}">Edit material</a>
+    </div>
 </section>
 <div class="stats-grid detail-stats">
     <article class="stat-card"><span class="stat-label">AVAILABLE STOCK</span><strong>{{ "%.2f"|format(material.current_stock) }}</strong><small>{{ material.unit }}</small></article>
     <article class="stat-card"><span class="stat-label">MINIMUM LEVEL</span><strong>{{ "%.2f"|format(material.minimum_stock) }}</strong><small>{{ material.unit }}</small></article>
     <article class="stat-card"><span class="stat-label">STOCK STATUS</span><strong class="status-word">{{ "Needs review" if material.current_stock <= material.minimum_stock else "Healthy" }}</strong><small>Based on the configured minimum</small></article>
 </div>
+<section class="surface material-delete-panel">
+    <div class="section-title"><div><h2>Material record actions</h2><p>Deletion checks linked operational records before removing anything.</p></div></div>
+    <div class="link-count-grid">
+        <span>Purchase orders <strong>{{ link_counts.purchase_orders }}</strong></span>
+        <span>Goods receipts <strong>{{ link_counts.goods_receipts }}</strong></span>
+        <span>Quality checks <strong>{{ link_counts.quality_checks }}</strong></span>
+        <span>Stock movements <strong>{{ link_counts.stock_transactions }}</strong></span>
+        <span>Production records <strong>{{ link_counts.production_records }}</strong></span>
+    </div>
+    <form method="post" action="{{ url_for('main.delete_material', material_id=material.id) }}" class="delete-material-form" data-material-name="{{ material.name }}" onsubmit="return confirmMaterialDelete(this, {{ link_counts.stock_transactions }});">
+        {% if link_counts.stock_transactions %}
+        <label class="confirm-linked"><input type="checkbox" name="remove_stock_transactions" value="yes" required> I understand that {{ link_counts.stock_transactions }} linked stock movement(s) will also be permanently removed.</label>
+        {% endif %}
+        <button class="button danger-button" type="submit">Delete material</button>
+    </form>
+    <p class="help-text">Materials linked to purchase orders, goods receipts, quality checks or production records cannot be deleted.</p>
+</section>
 <section class="surface">
     <div class="section-title"><div><h2>Transaction history</h2><p>Recorded stock IN and OUT movements for this material</p></div></div>
     <div class="table-wrap"><table><thead><tr><th>Date</th><th>Movement</th><th>Quantity</th><th>Reference</th></tr></thead><tbody>
     {% for item in transactions %}<tr><td>{{ item.transaction_date.strftime("%d %b %Y, %H:%M") }}</td><td><span class="badge {{ 'success' if item.transaction_type == 'IN' else 'warning' }}">{{ item.transaction_type }}</span></td><td>{{ "%.2f"|format(item.quantity) }} {{ material.unit }}</td><td>{{ item.reference or "—" }}</td></tr>{% else %}<tr><td colspan="4" class="empty-state">No movements recorded for this material.</td></tr>{% endfor %}
     </tbody></table></div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function confirmMaterialDelete(form, movementCount) {
+    const name = form.dataset.materialName;
+    const extra = movementCount ? ` This will also permanently remove ${movementCount} linked stock movement(s).` : "";
+    return window.confirm(`Delete material “${name}”? This action cannot be undone.${extra}`);
+}
+</script>
 {% endblock %}

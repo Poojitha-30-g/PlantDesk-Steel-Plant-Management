@@ -25,8 +25,14 @@ Add real screenshots from your running application in this section:
 - Stock IN and OUT movements with an inventory balance check.
 - Production batches with raw-material consumption.
 - Inventory and purchase-order reports.
-- Material search, stock-level filters and material transaction history.
+- Material search, stock-level filters, transaction history, material editing and guarded deletion.
 - Responsive layout designed for desktop and smaller screens.
+
+## Material maintenance and safe deletion
+
+Material details can be edited without changing the current stock balance. Material deletion is a POST-only action with a browser confirmation popup. Before deletion, PlantDesk checks purchase orders, goods receipts, quality inspections, stock transactions and production consumption records. Purchase, receipt, quality or production links always block deletion so operational history is retained. If stock movements are the only links, deletion requires an explicit checkbox confirming that those movements will also be removed.
+
+To clean the known accidental demo record from an existing Render SQLite demo database, set the Render environment variable `PLANTDESK_CLEANUP_TEST_MATERIAL` to `RM-005` and deploy once. Startup cleanup matches both the exact code `RM-005` and exact name `poiuyg`, refuses to proceed if purchase orders or production records are linked, and removes only that material plus its linked stock movements. After the deployment log confirms cleanup, remove the environment variable and redeploy. Do not set this variable for any other material.
 
 ## Main workflow
 
@@ -85,7 +91,7 @@ python -m pip install pytest
 python -m pytest -q
 ```
 
-The tests cover dashboard loading, stock-in updates, prevention of stock-out beyond the available balance, accepted/rejected inspection quantities and material detail history.
+The tests cover dashboard loading, stock-in updates, prevention of stock-out beyond the available balance, accepted/rejected inspection quantities, material editing, duplicate-code validation, linked-record deletion blocking, explicit stock-movement deletion confirmation and the exact-match demo cleanup helper.
 
 ## Deploy to Render
 

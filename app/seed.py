@@ -1,5 +1,5 @@
 from app import db
-from app.models import GoodsReceipt, Material, PurchaseOrder, Supplier, StockTransaction
+from app.models import GoodsReceipt, Material, PurchaseOrder, ProductionConsumption, QualityInspection, Supplier, StockTransaction
 
 
 def add_sample_data():
@@ -106,3 +106,46 @@ def add_sample_data():
             )
 
     db.session.commit()
+
+
+def remove_confirmed_test_material(material_code):
+    """Remove only the known poiuyg demo record and its stock movements.
+
+    Other linked business records cause a safe refusal. This helper is intended
+    for a one-time Render environment-variable-triggered cleanup.
+    """
+    if material_code != "RM-005":
+        return "Cleanup refused: only RM-005 is an approved cleanup target."
+
+    material = Material.query.filter_by(material_code="RM-005").first()
+    if material is None:
+        return "Cleanup skipped: RM-005 is already absent."
+    if material.name.strip().casefold() != "poiuyg":
+        return "Cleanup refused: RM-005 does not match the expected test name poiuyg."
+
+    purchase_orders = PurchaseOrder.query.filter_by(material_id=material.id).count()
+    goods_receipts = (
+        GoodsReceipt.query.join(PurchaseOrder)
+        .filter(PurchaseOrder.material_id == material.id).count()
+    )
+    quality_checks = (
+        QualityInspection.query.join(GoodsReceipt)
+        .join(PurchaseOrder)
+        .filter(PurchaseOrder.material_id == material.id).count()
+    )
+    production_records = ProductionConsumption.query.filter_by(
+        material_id=material.id
+    ).count()
+    if purchase_orders or goods_receipts or quality_checks or production_records:
+        return (
+            "Cleanup blocked: RM-005 has linked purchase orders, goods receipts, "
+            "quality checks or production records. No records were removed."
+        )
+
+    movements = StockTransaction.query.filter_by(material_id=material.id).count()
+    StockTransaction.query.filter_by(material_id=material.id).delete(
+        synchronize_session=False
+    )
+    db.session.delete(material)
+    db.session.commit()
+    return f"Removed test material RM-005 (poiuyg) and {movements} linked stock movement(s)."

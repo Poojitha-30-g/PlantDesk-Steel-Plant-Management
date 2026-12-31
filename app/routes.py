@@ -136,6 +136,134 @@ def materials():
     )
 
 
+def material_link_counts(material_id):
+    """Return related-record counts before a material can be deleted."""
+    purchase_orders = PurchaseOrder.query.filter_by(material_id=material_id).count()
+    goods_receipts = (
+        GoodsReceipt.query.join(PurchaseOrder)
+        .filter(PurchaseOrder.material_id == material_id).count()
+    )
+    quality_checks = (
+        QualityInspection.query.join(GoodsReceipt)
+        .join(PurchaseOrder)
+        .filter(PurchaseOrder.material_id == material_id).count()
+    )
+    stock_transactions = StockTransaction.query.filter_by(
+        material_id=material_id
+    ).count()
+    production_records = ProductionConsumption.query.filter_by(
+        material_id=material_id
+    ).count()
+
+    return {
+        "purchase_orders": purchase_orders,
+        "goods_receipts": goods_receipts,
+        "quality_checks": quality_checks,
+        "stock_transactions": stock_transactions,
+        "production_records": production_records,
+    }
+
+
+@main.route("/materials/<int:material_id>/edit", methods=["GET", "POST"])
+def edit_material(material_id):
+    material = db.session.get(Material, material_id)
+    if material is None:
+        flash("That material could not be found.", "error")
+        return redirect(url_for("main.materials"))
+
+    if request.method == "POST":
+        try:
+            material_code = request.form["material_code"].strip()
+            name = request.form["name"].strip()
+            category = request.form.get("category", "").strip()
+            unit = request.form.get("unit", "tonne").strip()
+            minimum_stock = number_from_form("minimum_stock")
+
+            if not material_code or not name or not unit:
+                raise ValueError("Material code, name and unit are required.")
+
+            duplicate = Material.query.filter(
+                Material.material_code == material_code,
+                Material.id != material.id,
+            ).first()
+            if duplicate:
+                raise ValueError("That material code is already in use.")
+
+            material.material_code = material_code
+            material.name = name
+            material.category = category
+            material.unit = unit
+            material.minimum_stock = minimum_stock
+            db.session.commit()
+            flash("Material details updated successfully.", "success")
+            return redirect(url_for("main.material_detail", material_id=material.id))
+        except (ValueError, KeyError) as error:
+            db.session.rollback()
+            flash(str(error), "error")
+        except IntegrityError:
+            db.session.rollback()
+            flash("That material code is already in use.", "error")
+
+    return render_template("material_edit.html", material=material)
+
+
+@main.route("/materials/<int:material_id>/delete", methods=["POST"])
+def delete_material(material_id):
+    material = db.session.get(Material, material_id)
+    if material is None:
+        flash("That material could not be found.", "error")
+        return redirect(url_for("main.materials"))
+
+    counts = material_link_counts(material.id)
+    blocking = {
+        key: value for key, value in counts.items()
+        if key != "stock_transactions" and value > 0
+    }
+    if blocking:
+        labels = {
+            "purchase_orders": "purchase order(s)",
+            "goods_receipts": "goods receipt(s)",
+            "quality_checks": "quality check(s)",
+            "production_records": "production consumption record(s)",
+        }
+        details = ", ".join(
+            f"{value} {labels[key]}" for key, value in blocking.items()
+        )
+        flash(
+            f"Delete blocked: {material.name} is linked to {details}. "
+            "Keep the material so its operational history remains intact.",
+            "error",
+        )
+        return redirect(url_for("main.material_detail", material_id=material.id))
+
+    if counts["stock_transactions"] and request.form.get("remove_stock_transactions") != "yes":
+        flash(
+            f"Delete blocked: {material.name} has {counts['stock_transactions']} "
+            "stock transaction(s). Confirm removal of those test movements first.",
+            "error",
+        )
+        return redirect(url_for("main.material_detail", material_id=material.id))
+
+    try:
+        if counts["stock_transactions"]:
+            StockTransaction.query.filter_by(material_id=material.id).delete(
+                synchronize_session=False
+            )
+        material_name = material.name
+        db.session.delete(material)
+        db.session.commit()
+        flash(f"Material {material_name} and its confirmed stock movements were deleted.", "success")
+        return redirect(url_for("main.materials"))
+    except IntegrityError:
+        db.session.rollback()
+        flash(
+            "Delete blocked because another record references this material. "
+            "No data was removed.",
+            "error",
+        )
+        return redirect(url_for("main.material_detail", material_id=material.id))
+
+
 @main.route("/materials/<int:material_id>")
 def material_detail(material_id):
     material = db.session.get(Material, material_id)
@@ -153,6 +281,7 @@ def material_detail(material_id):
         "material_detail.html",
         material=material,
         transactions=transactions,
+        link_counts=material_link_counts(material.id),
     )
 
 

@@ -11,7 +11,7 @@ The project uses fictional sample data. It is not integrated with RINL's live ER
 - `run.py` creates the Flask application and starts the local server.
 - `app/__init__.py` configures Flask, connects SQLAlchemy, registers routes, creates tables and loads initial sample data into an empty database.
 - `app/models.py` defines the eight database models and their relationships.
-- `app/routes.py` contains the page routes and the business rules for material, purchasing, receipt, inspection, stock and production actions.
+- `app/routes.py` contains the page routes and the business rules for material, purchasing, receipt, inspection, stock and production actions, including material edit and guarded delete checks.
 - `app/seed.py` adds fictional suppliers, materials and opening stock movements for a first-time demo.
 - `app/templates/` contains the Jinja HTML pages.
 - `app/static/css/style.css` contains the responsive interface styles.
@@ -87,7 +87,15 @@ A: No. It is an educational prototype with simulated data. The Oracle SQL file i
 **Q: What would you improve next?**  
 A: Add authentication and role-based access, stronger audit logging, database migrations, persistent hosted storage, and more detailed reporting after validating the requirements.
 
-## 8. Known limitations
+## 8. Material editing and guarded deletion
+
+The material edit page updates the material code, name, category, unit and minimum stock. It deliberately leaves the current stock balance unchanged. Duplicate material codes are rejected.
+
+Deletion is a POST action with a browser confirmation prompt. Before deleting, the route counts linked purchase orders, goods receipts, quality inspections, stock transactions and production consumption records. Purchase orders, receipts, inspections and production consumption always block deletion to preserve operational history. If stock transactions are the only linked records, the user must tick a separate confirmation checkbox before those movements and the material are deleted together.
+
+The optional one-time Render cleanup uses `PLANTDESK_CLEANUP_TEST_MATERIAL=RM-005`. It only matches the exact material code and expected name `poiuyg`, checks for purchase-order and production links, and removes only the matching test material and its stock transactions. The environment variable should be removed after the successful cleanup deployment.
+
+## 9. Known limitations
 
 - The app is a learning prototype, not a production inventory system.
 - Sample data is fictional and is inserted only when the database has no material records.

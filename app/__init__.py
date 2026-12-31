@@ -36,6 +36,12 @@ def create_app(test_config=None):
     with app.app_context():
         db.create_all()
 
+        # Explicit one-time cleanup for the known accidental demo material.
+        cleanup_code = os.getenv("PLANTDESK_CLEANUP_TEST_MATERIAL", "").strip()
+        if cleanup_code:
+            from app.seed import remove_confirmed_test_material
+            app.logger.warning(remove_confirmed_test_material(cleanup_code))
+
         # A new installation starts with clearly identified sample records.
         if models.Material.query.count() == 0:
             from app.seed import add_sample_data

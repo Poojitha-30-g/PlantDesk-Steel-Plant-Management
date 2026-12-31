@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ material.name }} | PlantDesk{% endblock %}
+{% block breadcrumb %}Materials / Edit {{ material.name }}{% endblock %}
+{% block content %}
+<section class="welcome-row"><div><p class="eyebrow">INVENTORY REGISTER</p><h1>Edit material</h1><p class="page-subtitle">Update the material master details. Current stock is not changed.</p></div><a class="button soft" href="{{ url_for('main.material_detail', material_id=material.id) }}">← Cancel</a></section>
+<section class="surface form-surface">
+    <form method="post" class="form-grid">
+        <label>Material code<input name="material_code" value="{{ material.material_code }}" required maxlength="30"></label>
+        <label>Material name<input name="name" value="{{ material.name }}" required maxlength="120"></label>
+        <label>Category<input name="category" value="{{ material.category or '' }}" maxlength="80"></label>
+        <label>Unit<select name="unit"><option value="tonne" {{ 'selected' if material.unit == 'tonne' }}>Tonne</option><option value="kg" {{ 'selected' if material.unit == 'kg' }}>Kilogram</option><option value="piece" {{ 'selected' if material.unit == 'piece' }}>Piece</option></select></label>
+        <label>Minimum stock<input name="minimum_stock" type="number" min="0.01" step="0.01" value="{{ material.minimum_stock }}" required></label>
+        <div class="form-action"><button class="button primary" type="submit">Save changes</button></div>
+    </form>
+</section>
+{% endblock %}
